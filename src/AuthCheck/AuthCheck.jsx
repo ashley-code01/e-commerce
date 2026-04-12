@@ -1,22 +1,15 @@
 import { Navigate, useLocation } from "react-router-dom";
-
+import { useAuth } from "../Context/AuthContext";
 
 const AuthCheck = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
 
-    const isAuthenticate = true;
+  if (!isAuthenticated) {
+    return <Navigate to="/auth/login" state={{ from: location }} replace />;
+  }
 
-    const location = useLocation();
-
-    if (!isAuthenticate) {
-        return <Navigate to='/auth/login' state={
-            {
-                from: location
-            }
-        } />
-    }
-
-    return children;
-
+  return children;
 };
 
 export default AuthCheck;
