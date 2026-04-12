@@ -1,47 +1,97 @@
-import { MoveRight } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { MoveRight, Mail, Lock, AlertCircle } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../../Context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const submitHandle = () => {
-    navigate("/");
+  const from = location.state?.from?.pathname || "/";
+
+  const handleChange = (e) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+    if (!form.email || !form.password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    setLoading(true);
+    setTimeout(() => {
+      login(form.email, form.password);
+      navigate(from, { replace: true });
+    }, 600);
   };
 
   return (
-    <div className="lg:container mx-auto p-[80px]">
-      <div className="max-w-[648px] w-full min-h-[382px] p-[31px] mx-auto flex items-center justify-center flex-col rounded-lg border-[1px] border-[#9a9caa]">
-        <h3 className="text-3xl text-[#272343] font-semibold font-inter mb-5 capitalize">
-          Login{" "}
-        </h3>
+    <div className="lg:container mx-auto px-4 py-[80px]">
+      <div className="max-w-[520px] w-full mx-auto">
+        <div className="text-center mb-8">
+          <h3 className="text-3xl text-[#272343] font-bold font-inter mb-2">
+            Welcome back
+          </h3>
+          <p className="text-[#636270] font-inter">
+            Sign in to your Comforty account
+          </p>
+        </div>
 
-        <form
-          action="#"
-          onSubmit={submitHandle}
-          className="flex flex-col items-center w-full space-y-4"
-        >
-          <input
-            type="email"
-            placeholder="Your Email..."
-            className="w-full h-[50px] bg-[#f0f2f3] rounded-lg pl-3.5"
-          />
-          <input
-            type="password"
-            placeholder="Your Password..."
-            className="w-full h-[50px] bg-[#f0f2f3] rounded-lg pl-3.5"
-          />
-          <button
-            type="submit"
-            className="w-full h-[50px] bg-[#007580] rounded-lg pl-3.5 text-base text-white font-semibold font-inter capitalize flex items-center justify-center cursor-pointer gap-2.5"
-          >
-            Login <MoveRight />
-          </button>
-        </form>
-        <p className="text-base text-[#272343] font-normal font-inter flex items-center justify-center gap-2.5 mt-4">
-          Don't have account{" "}
-          <Link to={"/auth/register"} className="text-[#007580]">
-            Register
-          </Link>
+        <div className="bg-white rounded-2xl shadow-sm border border-[#e1e3e5] p-8">
+          {error && (
+            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9a9caa]" />
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Email address"
+                className="w-full h-[50px] bg-[#f0f2f3] rounded-xl pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#029fae] transition-all"
+              />
+            </div>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9a9caa]" />
+              <input
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Password"
+                className="w-full h-[50px] bg-[#f0f2f3] rounded-xl pl-11 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#029fae] transition-all"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-[50px] bg-[#029fae] hover:bg-[#027a87] disabled:opacity-60 rounded-xl text-white font-semibold font-inter flex items-center justify-center gap-2.5 transition-all duration-300 hover:shadow-lg"
+            >
+              {loading ? "Signing in..." : "Sign In"}
+              {!loading && <MoveRight className="w-5 h-5" />}
+            </button>
+          </form>
+
+          <p className="text-sm text-[#636270] font-inter text-center mt-6">
+            Don't have an account?{" "}
+            <Link to="/auth/register" className="text-[#029fae] font-medium hover:underline">
+              Create one
+            </Link>
+          </p>
+        </div>
+        <p className="text-center text-xs text-[#9a9caa] mt-4 font-inter">
+          Demo: enter any email &amp; password to log in
         </p>
       </div>
     </div>
